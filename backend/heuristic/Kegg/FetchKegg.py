@@ -1,5 +1,4 @@
 from heuristic.models import Kegg, ECDetails, CPDDetails
-import xlrd
 
 import pandas as pd
 import os

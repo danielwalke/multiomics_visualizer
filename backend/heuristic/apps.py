@@ -1,5 +1,5 @@
 from django.apps import AppConfig
 
 
-class FileReceiverConfig(AppConfig):
-    name = 'fileReceiver'
+class HeuristicConfig(AppConfig):
+    name = 'heuristic'

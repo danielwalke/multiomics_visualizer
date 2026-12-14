@@ -33,7 +33,7 @@ def receive_files(request):
         #
         column_list = [data_frame.columns[0]] if clustering_type == "auto" else [data_frame.columns[0],
                                                                                  data_frame.columns[1]]
-        feature_matrix = data_frame.drop(column_list, 1)
+        feature_matrix = data_frame.drop(columns=column_list)
         feature_matrix.dropna(how="all", axis=1)
         target = data_frame[data_frame.columns[0]]
         user_defined_labels = [] if clustering_type == "auto" else data_frame.iloc[:, 1]
