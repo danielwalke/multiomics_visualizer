@@ -1,6 +1,5 @@
-export const host = "https://mdoa-tools.bi.denbi.de";
-// export const host = "http://192.168.0.101"; //"http://127.0.0.1";
-
-export const portNumber = 443;
+// Backend base URL. Set REACT_APP_API_HOST at build/start time (see .env.development);
+// falls back to the production deployment.
+export const host = process.env.REACT_APP_API_HOST || "https://mdoa-tools.bi.denbi.de";
 
 export const requestBodySize = 1000000;  //1MB

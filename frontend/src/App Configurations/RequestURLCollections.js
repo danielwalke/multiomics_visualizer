@@ -1,4 +1,4 @@
-import {host, portNumber} from "./SystemSettings";
+import {host} from "./SystemSettings";
 
 export const endpoint_uploadFile = host +"/multiomics_upload/reduceDimensionAndCluster/"
 

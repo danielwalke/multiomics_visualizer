@@ -1,5 +1,5 @@
 import axios from "axios";
-import {host, portNumber, requestBodySize} from "../../../App Configurations/SystemSettings";
+import {host, requestBodySize} from "../../../App Configurations/SystemSettings";
 
 export const requestGenerator = (httpmethod, endpoint, header, body) => {
     return axios({
