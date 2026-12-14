@@ -15,7 +15,6 @@ import {StereoEffect} from "three/examples/jsm/effects/StereoEffect";
 import {XRControllerModelFactory} from "three/examples/jsm/webxr/XRControllerModelFactory";
 import {enumeration} from "./Enums";
 import {inject, observer} from "mobx-react";
-import {log} from "three";
 import {COMPOUND_COLOR, ENZYME_COLOR} from "../../../App Configurations/Colors";
 
 

@@ -1,6 +1,5 @@
 import React, {Component, forwardRef} from "react";
 import ThreeJSPlanet from "./ThreeJSPlanet";
-import {orbitRadius, sunSphereRadius} from "../../Utility Functions/threeD_utilityFunctions";
 import {inject, observer} from "mobx-react";
 import {
     AccordionSummary,
