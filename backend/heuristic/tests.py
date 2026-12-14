@@ -34,16 +34,17 @@ class ReduceDimensionAndClusterTests(TestCase):
 
     def test_manual_clustering_with_sample_files(self):
         # the sample files carry user-defined labels in their second row
-        for name in ("Metabolome.csv", "Genome.csv", "Medical Parameters.csv"):
+        for name in ("Proteome.csv", "Metabolome.csv", "Genome.csv", "Medical Parameters.csv"):
             response = self.post(clustering="manual", dataset=upload(sample(name), name), fileName=name)
             self.assertEqual(response.status_code, 200, (name, response.content))
             text = str(response.json())
             self.assertIn("P02_T", text, name)
             self.assertIn("Cancer Patient", text, name)
 
-    def test_malformed_sample_is_rejected_cleanly(self):
-        # Proteome.csv has a protein name containing an unquoted comma
-        response = self.post(clustering="manual")
+    def test_malformed_csv_is_rejected_cleanly(self):
+        # a row with more fields than the header yields non-numeric data
+        bad = b"feature,S1,S2,S3\n,a,a,b\nF1,1,2,3\nF2, and x,1,2,3\n"
+        response = self.post(clustering="manual", dataset=upload(bad))
         self.assertEqual(response.status_code, 400)
 
     def test_auto_clustering_returns_centroids_and_labels(self):
