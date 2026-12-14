@@ -31,6 +31,7 @@ test("demo dataset goes through the backend and renders a 2D plot", async ({page
 });
 
 test("switching the demo to 3D (keyboard) renders a WebGL canvas", async ({page}) => {
+  const errors = collectErrors(page);
   await page.goto("/multiomics/");
   await page.getByRole("button", {name: "Demo"}).click();
   await expect(page.locator("svg circle, svg path").first()).toBeVisible();
@@ -38,6 +39,8 @@ test("switching the demo to 3D (keyboard) renders a WebGL canvas", async ({page}
   await page.getByRole("radio", {name: "2D"}).focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("canvas").first()).toBeVisible();
+  await page.waitForTimeout(1500); // let a few WebGL frames render
+  expect(errors).toEqual([]);
 });
 
 // Known pre-existing bug: the 2D/3D radios are wrapped in a react-router <Link>; a real mouse click
