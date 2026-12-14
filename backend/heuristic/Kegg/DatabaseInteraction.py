@@ -17,16 +17,19 @@ def database_interaction(data_frame):
         total_entries_in_link += 1
         if not ("-" in ec_number):
             # getting ec details from databse
-            ec_details = ECDetails.objects.filter(ec_number__exact=ec_number).values("details")[0].get("details")
-            kegg_pathway.add_ec_details(ec_number, ec_details)
+            ec_row = ECDetails.objects.filter(ec_number__exact=ec_number).values("details").first()
+            if ec_row is None:
+                # unknown EC number: skip instead of crashing the whole request
+                continue
+            kegg_pathway.add_ec_details(ec_number, ec_row.get("details"))
             links = Kegg.objects.filter(ec_number__exact=ec_number).values("cpd")
             cpd = [entry.get("cpd") for entry in links]
             # get details of CPD
             for cpd_number in cpd:
                 if not cpd_set.__contains__(cpd_number):
                     cpd_set.append(cpd_number)
-                    cpd_details = CPDDetails.objects.filter(cpd_number__exact=cpd_number).values("details")[0].get("details")
-                    kegg_pathway.add_cpd_details(cpd_number, cpd_details)
+                    cpd_row = CPDDetails.objects.filter(cpd_number__exact=cpd_number).values("details").first()
+                    kegg_pathway.add_cpd_details(cpd_number, cpd_row.get("details") if cpd_row else "")
             total_entries_in_link += len(cpd)
             if len(cpd) > max_cpd_count:
                 max_cpd_count = len(cpd)
