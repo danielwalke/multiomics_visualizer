@@ -1,4 +1,4 @@
-#!/bin/bash
-python3 manage.py makemigrations
-python3 manage.py migrate 
+#!/bin/sh
+set -e
+python manage.py migrate --noinput
 exec "$@"

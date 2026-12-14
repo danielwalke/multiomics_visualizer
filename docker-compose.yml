@@ -5,8 +5,13 @@ services:
         build:
             context: ./backend
             dockerfile: Dockerfile
+        environment:
+            # required: export DJANGO_SECRET_KEY=<long random string> before `docker compose up`
+            DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+            DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+            DJANGO_CORS_ORIGINS: ${DJANGO_CORS_ORIGINS:-http://localhost:3000}
         ports:
-            - "8000:8000"
+            - "127.0.0.1:8000:8000"
     frontend:
         container_name: frontend
         build:
