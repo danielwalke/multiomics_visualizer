@@ -3,6 +3,10 @@ const path = require("path");
 
 const sample = name => path.join(__dirname, "..", "..", name);
 
+// the d3 score plots: large svgs with one <circle> per sample (not the small MUI icon svgs)
+const plotCircles = page => page.evaluate(() =>
+  [...document.querySelectorAll("svg")].filter(s => s.clientWidth > 200).map(s => s.querySelectorAll("circle").length));
+
 const collectErrors = page => {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -12,6 +16,9 @@ const collectErrors = page => {
 test("home page renders with demo entry point", async ({page}) => {
   const errors = collectErrors(page);
   await page.goto("/multiomics/");
+  // guards against a blank page: the app must mount into #root and show its header and content
+  await expect(page.locator("#root > *").first()).toBeVisible();
+  await expect(page.getByText("Multiomics Visualizer", {exact: true})).toBeVisible();
   await expect(page.getByRole("button", {name: "Demo"})).toBeVisible();
   await expect(page.getByText("Analysis Platform", {exact: true})).toBeVisible();
   expect(errors).toEqual([]);
@@ -26,7 +33,10 @@ test("demo dataset goes through the backend and renders a 2D plot", async ({page
   await expect(page).toHaveURL(/\/multiomics\/visualize/);
   await expect.poll(() => responses.length, {timeout: 60_000}).toBeGreaterThan(0);
   expect(responses.every(s => s === 200)).toBe(true);
-  await expect(page.locator("svg circle, svg path").first()).toBeVisible();
+  // one score plot per demo omics layer, each with one point per sample (30)
+  await expect.poll(async () => (await plotCircles(page)).filter(n => n >= 30).length, {timeout: 30_000}).toBeGreaterThanOrEqual(1);
+  await expect(page.getByText(/Component 1 \(Variance/).first()).toBeVisible();
+  await expect(page.getByText("Score Plot", {exact: true}).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -34,12 +44,15 @@ test("switching the demo to 3D (keyboard) renders a WebGL canvas", async ({page}
   const errors = collectErrors(page);
   await page.goto("/multiomics/");
   await page.getByRole("button", {name: "Demo"}).click();
-  await expect(page.locator("svg circle, svg path").first()).toBeVisible();
+  await expect.poll(async () => (await plotCircles(page)).some(n => n >= 30), {timeout: 30_000}).toBe(true);
   await page.getByText("Visualization", {exact: true}).click();
   await page.getByRole("radio", {name: "2D"}).focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("canvas").first()).toBeVisible();
   await page.waitForTimeout(1500); // let a few WebGL frames render
+  // a blank canvas screenshots as a tiny, highly compressible PNG; a rendered scene is much larger
+  const png = await page.locator("canvas").first().screenshot();
+  expect(png.length).toBeGreaterThan(12_000);
   expect(errors).toEqual([]);
 });
 
@@ -70,7 +83,7 @@ test("uploading a sample CSV through the UI reaches the API and plots it", async
     })(),
   ]);
   expect(response.status()).toBe(200);
-  await expect(page.locator("svg circle, svg path").first()).toBeVisible();
+  await expect.poll(async () => (await plotCircles(page)).some(n => n >= 30), {timeout: 30_000}).toBe(true);
 });
 
 test("backend rejects an invalid request without leaking internals", async ({request}) => {
